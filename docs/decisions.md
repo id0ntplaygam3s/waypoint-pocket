@@ -152,8 +152,18 @@ fragment at all -> `ExitGate` (toast, then exit within a 2 s window).
 Once a fragment has been seen the trail owns back - the loadUrl
 entries the trail pops would otherwise cause a jump-forward loop. Tab
 restore: while the same origin is loaded the live fragment wins;
-otherwise `Prefs.lastTabHash` covers process death; a server change or
-clear-all clears it. The fragment is captured on pause.
+otherwise the stored one restores the session (process death, fresh
+instance); a profile removal or clear-all clears it. The fragment is
+captured on pause.
+
+**Amended (0.2.0).** Two changes from owner feedback on 0.1.2.
+First, the fragment is captured in `doUpdateVisitedHistory` itself,
+not (only) on pause: a process death that skips `onPause` - swiped
+from recents, low-memory kill - used to lose the current tab. The
+pause capture stays as a belt-and-braces fallback. Second, the
+stored fragment is per origin (`Prefs.lastTabFor(origin)`), part of
+the profile storage model (D14): every saved server remembers its
+own tab; renaming a profile moves its tab, removing one clears it.
 
 **Trade-off.** Observation-only: the app learns nothing about tab
 names and treats fragments as opaque strings, which is exactly what
@@ -237,3 +247,80 @@ scrollers; a JS bridge owning refresh decisions would invert the
 invariant. The probe assumes touch-driven scrolling (the dashboard's
 own tables are); a wheel-only scroll would leave the flag stale between
 touches until the next one.
+
+**Amended (0.2.0).** The probed state is "any inner scroller on the
+page is scrolled", not "the scroller under the last touch point". The
+0.1.2 probe walked up from the touch point, so a pull starting on the
+sticky header armed the refresh while a table elsewhere was still
+scrolled - the one place the gate felt arbitrary (owner feedback):
+the same pull one finger lower scrolled the table, the same pull on
+the header refreshed. The probe now remembers every element that
+scrolls (the capture-phase scroll listener sees them all, wherever
+the touch was), prunes detached nodes, and answers the OR over them.
+A pull anywhere on the page therefore arms only when everything on
+the page is at its top; the pull itself is left to the page, which
+owns what scrolls.
+
+## D14 - Server profiles: the origin is the profile
+
+**Context.** Owner feedback on 0.1.2: changing the server URL in
+settings dropped the sign-in (the password, the remembered tab and
+the whole cookie jar were cleared on any origin change), and the ask
+was several saved servers to switch between - a home gateway plus,
+say, a friend's or a VPN-only one.
+
+**Decision.** A profile IS its normalised origin - no names, no ids.
+`Prefs` stores the list in add order plus the active origin;
+`SecretStore` keys its AES-GCM password blobs by origin (D6's single
+blob migrates lazily: the first read of a missing entry attaches the
+legacy password to it); the remembered tab is per origin (D10).
+Settings grows a "Saved servers" list: tap a row to make it active,
+Remove drops a profile (its password and tab go with it; the active
+origin falls to the first remaining one), Add server appends. The
+URL/password fields below the list edit the ACTIVE profile: Save on a
+changed URL renames the profile - the password and the remembered tab
+move with it, so a rename never drops the sign-in - and renaming onto
+an already-saved origin merges the two. Cookies are origin-scoped, so
+the old global cookie wipe on URL change is gone; a removed origin's
+cookie simply stops being used. Clear all data remains the one
+total wipe (profiles, tabs, passwords, cookie jar).
+
+**Trade-off.** Origin-as-name means no friendly labels - accepted
+because the origins are the identity (the cookie jar, the password
+and the tab are all keyed by it anyway) and naming would add a field
+that can drift from what the app actually dials. Rename-merging is
+lossy for the merged-away profile's tab and password (the renaming
+profile wins); deliberate, because the user just typed that URL over
+this profile. Migration is lazy and additive: legacy keys are read
+once and removed, so an install downgraded to 0.1.x would lose the
+extra profiles (accepted - no downgrades in practice).
+
+## D15 - Haptic tick at the commit moment, not at spinner-show
+
+**Context.** Owner ask: a haptic tick when the pull-to-refresh arms.
+"Arms" has two candidate moments: the spinner appearing (SwipeRefreshLayout
+starts the drag at the touch slop - a few dp - on every vertical pull,
+including ones that snap back) and the pull committing to a refresh
+(the drag past the trigger distance, where releasing starts the refresh
+and the spinner is fully out).
+
+**Decision.** The tick fires at the commit moment, once per gesture:
+`HapticSwipeRefreshLayout` (a thin SwipeRefreshLayout subclass) tracks
+the touch stream and, when the raw finger travel passes
+`touchSlop + 2 * spinner-end-offset`, fires one `VIRTUAL_KEY` tick.
+The threshold reproduces SwipeRefreshLayout's private trigger math
+from its public pieces - overscroll is `(travel - touchSlop) * 0.5`
+and the release refreshes past `getProgressViewEndOffset()` - with the
+decision itself pure and unit-tested (`DragArmTick`). No tick when the
+gesture is blocked (the D13 gate says a child can still scroll, or a
+refresh is already running): there is no commitment to tick for.
+
+**Trade-off.** The threshold duplicates library internals (the 0.5
+drag rate and the trigger distance are private), so a future
+SwipeRefreshLayout that changes them would need this re-derived -
+accepted because the alternative hooks (package-private
+`setAnimationProgress`, the private drag state) are no more stable.
+`VIRTUAL_KEY` honours the system haptics setting; a forced-flag tick
+would fire on muted devices, which reads as a bug. Ticking at
+spinner-show was rejected as noise (every table-scroll pull would
+tick); ticking on release was rejected as after-the-fact.

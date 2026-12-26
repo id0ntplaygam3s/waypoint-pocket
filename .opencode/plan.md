@@ -101,5 +101,41 @@ back degrades to web history -> toast -> exit.
 - [x] M4  polish: 2 clean smoke passes; README gallery + D8 fix (PR #3)
 - [x] M5  release: KEYSTORE_BASE64 set, CHANGELOG dated, v0.1.0
       pre-release with APK; release APK installs over local build
-- 0.1.1: A-D implemented (branch 0.1.1-polish, 45 unit tests green);
-      E docs done, F emulator smoke + G ship pending
+- [x] 0.1.1: shipped (4c0df85, PR #5)
+- [x] 0.1.2: shipped (165b212, PR #7, tag v0.1.2)
+
+## Follow-up: 0.2.0 (2026-12-26)
+
+Owner feedback on 0.1.2: tab capture loses the current tab on process
+death that skips pause; URL change drops sign-in although the password
+is in Keystore; a pull on the sticky header arms refresh while a table
+is scrolled (probe walks from the touch point); f7's "bottom nav row"
+unaccounted. Plus asks: haptic tick when the refresh arms, and server
+profiles (multiple origins) in settings. Release = 0.2.0 (minor bump:
+profiles change the storage model - AGENTS.md releases).
+
+- [x] M0 f7 thread closed: the "bottom nav row" is the system gesture
+      navigation pill at the screenshot bottom - system UI, not app
+      chrome. No code.
+- [x] M1 storage: pure ServerProfiles (add/remove/rename/nextActive +
+      JSON encode/decode) + tests; Prefs profiles/active + per-origin
+      last tab + lazy migration; SecretStore per-origin password + lazy
+      legacy migration. Verify: ./gradlew testDebugUnitTest green.
+- [x] M2 screens: Settings "Saved servers" (add dialog, tap = switch,
+      per-row remove w/ confirm; Save = rename active profile keeping
+      password+tab; no cookie wipe on rename), Setup saves via
+      addProfile, MainActivity per-origin password + tab persisted in
+      doUpdateVisitedHistory (pause kept as fallback). Verify: gate green.
+- [x] M3 gate semantics: InnerScrollProbe answers "any visible inner
+      scroller scrolled" instead of "scroller under the touch"; D13/D10
+      amended. Verify: gate + emulator header-pull smoke.
+- [x] M4 haptic: HapticSwipeRefreshLayout subclass ticks (VIRTUAL_KEY)
+      when drag crosses the protected mTotalDragDistance; layout swap.
+      Verify: gate green + emulator pull smoke (no crash; feel = device).
+- [ ] M5 docs + ship: README/decisions (D13/D10 amend, D14 profiles,
+      D15 haptic)/testing.md/CHANGELOG 0.2.0/versionCode 4; review-diff;
+      PR; merge; tag v0.2.0; release APK installs + smoke over local.
+
+Risks / rollback: storage migration is lazy and additive (legacy keys
+only read once); rollback = git revert. Emulator smoke needs the
+fixture :4011 up (it is) + a second origin for profiles (spin :4012).

@@ -150,9 +150,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        // Remember the visited tab for the next load (D10). A bare URL
-        // (no fragment) keeps whatever was stored before.
-        UrlUtil.fragmentOf(web.url)?.let { prefs.lastTabHash = it }
+        // Belt and braces: doUpdateVisitedHistory persists every tab
+        // change (D10); this catches a fragment the page set without a
+        // visited-history update. A bare URL (no fragment) keeps
+        // whatever was stored before.
+        val origin = prefs.serverUrl
+        if (origin != null) {
+            UrlUtil.fragmentOf(web.url)?.let { prefs.setLastTab(origin, it) }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
@@ -180,6 +185,12 @@ class MainActivity : AppCompatActivity() {
             // JS is injected and nothing is assumed about what a
             // fragment means: a dashboard without fragments simply never
             // feeds the trail.
+            //
+            // The visited tab is persisted here too, not only in
+            // onPause (D10): a process death that skips pause (swiped
+            // from recents, low-memory kill) used to lose the current
+            // tab. Only fragments are recorded; a bare URL keeps
+            // whatever was stored before.
             override fun doUpdateVisitedHistory(
                 view: WebView,
                 url: String?,
@@ -189,6 +200,7 @@ class MainActivity : AppCompatActivity() {
                 if (fragment != null) {
                     tabTrail.observe(fragment)
                     sawFragments = true
+                    prefs.serverUrl?.let { prefs.setLastTab(it, fragment) }
                 }
             }
 
@@ -248,9 +260,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Pull to refresh arms only at the very top: the window and any
-        // inner scroller under the touch must be at their top (D13). The
+        // inner scroller on the page must be at their top (D13). The
         // dashboard scrolls its tables inside the page, invisible to
-        // native scroll listeners, so the touch probe feeds the gate.
+        // native scroll listeners, so the page probe feeds the gate.
         swipe.setOnChildScrollUpCallback { _, _ ->
             refreshGate.childCanScrollUp(web.canScrollVertically(-1))
         }
@@ -294,9 +306,9 @@ class MainActivity : AppCompatActivity() {
      */
     private fun loadDashboard(origin: String, reload: Boolean = false) {
         val fragment = if (loadedOrigin == origin) {
-            UrlUtil.fragmentOf(web.url) ?: prefs.lastTabHash
+            UrlUtil.fragmentOf(web.url) ?: prefs.lastTabFor(origin)
         } else {
-            prefs.lastTabHash
+            prefs.lastTabFor(origin)
         }
         loadedOrigin = origin
         tabTrail.seed(fragment)
@@ -320,7 +332,7 @@ class MainActivity : AppCompatActivity() {
      * triggers exactly one re-login; a failed login checks open mode.
      */
     private fun resolveAuth(origin: String): AuthFlow.Outcome {
-        val password = secrets.getPassword()
+        val password = secrets.getPassword(origin)
         if (password == null) return AuthFlow.decide(false, null, null)
 
         val cookieManager = android.webkit.CookieManager.getInstance()
@@ -396,7 +408,7 @@ class MainActivity : AppCompatActivity() {
                     val login = client.login(origin, typed)
                     runOnUiThread {
                         if (login is AuthFlow.LoginOutcome.Success) {
-                            secrets.setPassword(typed)
+                            secrets.setPassword(origin, typed)
                             pendingCsrf = login.csrf
                             android.webkit.CookieManager.getInstance().setCookie(
                                 origin,

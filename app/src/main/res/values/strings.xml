@@ -44,4 +44,12 @@
     <string name="clear_all_title">Clear all data?</string>
     <string name="clear_all_message">Server URL, password and session cookies are removed. You will set up the connection again.</string>
     <string name="clear_all_go">Clear</string>
+    <string name="settings_saved_servers">Saved servers</string>
+    <string name="settings_servers_hint">Tap a server to make it active.</string>
+    <string name="settings_add_server">Add server</string>
+    <string name="settings_remove_server">Remove %1$s?</string>
+    <string name="settings_remove_server_message">Removes the server, its stored password and remembered tab.</string>
+    <string name="settings_remove_go">Remove</string>
+    <string name="settings_remove_desc">Remove server</string>
+    <string name="settings_duplicate_server">That server is already saved</string>
 </resources>
