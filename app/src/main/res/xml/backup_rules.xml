@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below: back up prefs and the dashboard session, but
+     never the Keystore-encrypted admin password (docs/decisions.md D6). -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="wp_secret.xml" />
+</full-backup-content>

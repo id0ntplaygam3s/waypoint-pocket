@@ -1,0 +1,125 @@
+name: release
+
+# Cuts a release from a v* tag: builds the debug APK with the fixed keystore
+# (KEYSTORE_BASE64 secret) and creates the GitHub Release with the
+# CHANGELOG.md section as notes and the APK attached. Versions below 1.0.0
+# and *-rc tags are published as pre-releases.
+#
+# Like upstream, merges to main do NOT release by themselves; a tag does.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build APK + GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve the version
+        id: ver
+        run: |
+          set -euo pipefail
+          V="${GITHUB_REF_NAME#v}"
+          if ! printf '%s' "$V" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is not v<semver>."
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          case "$V" in
+            0.*|*-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *)       echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Restore the fixed debug keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -eu
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is not set - release APKs must share one signing identity."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > debug.keystore
+          {
+            echo "storeFile=debug.keystore"
+            echo "storePassword=android"
+            echo "keyAlias=android"
+            echo "keyPassword=android"
+          } > keystore.properties
+
+      - name: Build the debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Rename the APK
+        run: |
+          set -eu
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             "waypoint-pocket-${{ steps.ver.outputs.version }}-debug.apk"
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          awk -v v="$V" '
+            $0 == "## " v || index($0, "## " v " ") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            printf 'Release %s (no CHANGELOG.md section found for this version).\n' "$V" > release-notes.md
+          fi
+          {
+            printf '\n**Install:** debug-signed; all builds share one keystore, so updates install over old ones.\n'
+          } >> release-notes.md
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+          PRERELEASE: ${{ steps.ver.outputs.prerelease }}
+        run: |
+          set -eu
+          APK="waypoint-pocket-$V-debug.apk"
+          PRE=""
+          if [ "$PRERELEASE" = "true" ]; then PRE="--prerelease"; fi
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release edit "v$V" --title "Waypoint Pocket $V" \
+              --notes-file release-notes.md
+            gh release upload "v$V" "$APK" --clobber
+          else
+            # shellcheck disable=SC2086
+            gh release create "v$V" --title "Waypoint Pocket $V" \
+              --notes-file release-notes.md $PRE "$APK"
+          fi
+
+      - name: Summary
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          {
+            echo "## Release $V"
+            echo ""
+            echo "- Tag: \`v$V\`"
+            echo "- APK: \`waypoint-pocket-$V-debug.apk\` (attached)"
+            echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/v$V"
+          } >> "$GITHUB_STEP_SUMMARY"

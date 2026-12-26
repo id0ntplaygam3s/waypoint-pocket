@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Circle-W from the dashboard favicon (32x32 viewBox, tile #0b0e14,
+     accent #60a5fa) rescaled to the 108x108 adaptive-icon canvas; the W
+     glyph is re-drawn as strokes because vector drawables carry no text.
+     Kept inside the 72dp safe zone (18..90). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,24 a30,30 0 1,0 0.01,0 Z"
+        android:strokeColor="#60a5fa"
+        android:strokeWidth="6"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M40,45 L47,65 L54,53 L61,65 L68,45"
+        android:strokeColor="#60a5fa"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

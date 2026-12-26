@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours taken verbatim from the dashboard CSS custom properties
+     (wp/dashboard/index.html :root) - docs/decisions.md D7. -->
+<resources>
+    <color name="wp_bg">#0b0e14</color>
+    <color name="wp_panel">#141922</color>
+    <color name="wp_input">#10141c</color>
+    <color name="wp_raised">#1a212c</color>
+    <color name="wp_border">#2a3342</color>
+    <color name="wp_border2">#3a4556</color>
+    <color name="wp_text">#e6e9ef</color>
+    <color name="wp_muted">#9aa4b2</color>
+    <color name="wp_faint">#6b7482</color>
+    <color name="wp_accent">#60a5fa</color>
+    <color name="wp_green">#4ade80</color>
+    <color name="wp_amber">#fbbf24</color>
+    <color name="wp_red">#f87171</color>
+    <color name="wp_gray">#7d8590</color>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: same rule as backup_rules.xml - the encrypted password
+     file never leaves the device (docs/decisions.md D6). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="wp_secret.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="wp_secret.xml" />
+    </device-transfer>
+</data-extraction-rules>

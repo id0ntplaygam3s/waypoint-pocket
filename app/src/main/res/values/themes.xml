@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dashboard is dark-only (html { color-scheme: dark }); the app
+         matches it so the WebView hand-off is invisible. -->
+    <style name="Theme.WaypointPocket" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/wp_accent</item>
+        <item name="colorPrimaryDark">@color/wp_bg</item>
+        <item name="colorAccent">@color/wp_accent</item>
+        <item name="android:windowBackground">@color/wp_bg</item>
+        <item name="android:statusBarColor">@color/wp_bg</item>
+        <item name="android:navigationBarColor">@color/wp_bg</item>
+        <item name="android:textColorPrimary">@color/wp_text</item>
+        <item name="android:textColorSecondary">@color/wp_muted</item>
+    </style>
+</resources>

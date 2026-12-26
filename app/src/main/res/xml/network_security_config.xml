@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cleartext allowed app-wide: LAN IPs and Tailscale's 100.64.0.0/10 are
+     not expressible as security-config domains; the setup screen warns
+     whenever the configured scheme is http (docs/decisions.md D5). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
