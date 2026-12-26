@@ -17,11 +17,28 @@ import com.waypointpocket.core.Prefs
  */
 class SplashActivity : AppCompatActivity() {
 
+    private val handler = Handler(Looper.getMainLooper())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_splash)
-        val delay = if (Prefs(this).splashEnabled) SPLASH_MS else 0L
-        Handler(Looper.getMainLooper()).postDelayed({ route() }, delay)
+        if (Prefs(this).splashEnabled) {
+            setContentView(R.layout.activity_splash)
+            handler.postDelayed({ route() }, SPLASH_MS)
+        } else {
+            // No beat to show: route during onCreate and keep the
+            // window content-free, so the only frame is the shared
+            // background colour and the pass-through stays invisible
+            // (D12).
+            route()
+        }
+    }
+
+    override fun onDestroy() {
+        // A config change during the beat recreates this activity: the
+        // dead instance's pending route must not launch a second first
+        // screen on top of the live one.
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun route() {
