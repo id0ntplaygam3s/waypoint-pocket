@@ -63,7 +63,8 @@
 ## Status
 - [x] M1  scaffold on main (9d98484), CI green
 - [x] M2  skeleton: PR #1 merged (b7a0250), CI green
-- [x] M3  screens + auto sign-in: PR #2 open, smoke 2 clean passes
-      (31 tests green; offline-panel bug found+fixed+verified)
-- [ ] M4  polish: smoke done; README screenshots + decisions polish pending
-- [ ] M5  release: KEYSTORE_BASE64 secret, CHANGELOG date flip, tag v0.1.0
+- [x] M3  screens + auto sign-in: PR #2 merged (74972cc), smoke 2 clean
+      passes (31 tests green; offline-panel bug found+fixed+verified)
+- [x] M4  polish: 2 clean smoke passes; README gallery + D8 fix (PR #3)
+- [x] M5  release: KEYSTORE_BASE64 set, CHANGELOG dated, v0.1.0
+      pre-release with APK; release APK installs over local build
