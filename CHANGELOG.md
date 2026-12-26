@@ -3,7 +3,7 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
-## 0.1.0 - unreleased
+## 0.1.0 - 2026-12-26
 
 - **Added: first-run setup.** Server URL (LAN IP, hostname or Tailscale,
   with port; HTTP or HTTPS) with a Test connection step, an optional admin
