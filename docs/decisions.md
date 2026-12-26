@@ -106,9 +106,10 @@ other on the same phone (different signing keys force an uninstall).
 
 **Decision.** One keystore generated once with `keytool`
 (`scripts/gen-debug-keystore.sh`), gitignored locally, base64-encoded into
-the `KEYSTORE_BASE64` GitHub Actions secret (+ password/alias secrets). CI
-signs debug builds with it; local builds use the same file via
-`keystore.properties`.
+the `KEYSTORE_BASE64` GitHub Actions secret. The release workflow decodes
+it and writes `keystore.properties` (the fixed `android` alias and
+password), so CI signs debug builds with the same identity local builds
+use via a local `keystore.properties`.
 
 **Trade-off.** "Debug" APKs are not signed with the Android debug key;
 accepted - the point is stable signing identity, and a future release

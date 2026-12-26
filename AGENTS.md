@@ -96,5 +96,6 @@ locally when CI cannot.
 - Repo: `github.com/id0ntplaygam3s/waypoint-pocket` (private). Owner identity
   for commits: `id0ntplaygam3s`.
 - Upstream (read-only reference clone): `../waypoint/upstream`.
-- `.opencode/` is gitignored local agent scratch (planning notes, session
-  memory); it is not part of the repo.
+- `.opencode/plan.md` is the tracked planning document for the milestone;
+  `.opencode/memory/` and `opencode.jsonc` are local agent scratch,
+  gitignored.
