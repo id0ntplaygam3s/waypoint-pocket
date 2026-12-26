@@ -27,8 +27,10 @@ automatically.
   on failure it asks, never loops.
 - **Offline screen** with Retry and Settings when the server is unreachable.
 - **Native settings.** Change the server URL or password, or clear all app
-  data. The password is encrypted with Android Keystore, never logged,
-  excluded from backups, and only ever sent to the configured origin.
+  data - reached from the overflow menu on the main screen, or from the
+  offline screen. The password is encrypted with Android Keystore, never
+  logged, excluded from backups, and only ever sent to the configured
+  origin.
 - **Phone-first behaviour.** Pull to refresh (only at the top of the page),
   back button walks the dashboard history, rotation keeps state, external
   links open in the phone browser.

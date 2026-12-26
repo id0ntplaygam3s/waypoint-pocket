@@ -16,3 +16,5 @@ captures/
 .idea/
 *.iml
 .DS_Store
+# local opencode session config
+opencode.jsonc

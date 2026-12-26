@@ -1,4 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Waypoint Pocket</string>
+
+    <!-- shared -->
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="password_hint">Admin password (optional)</string>
+
+    <!-- main screen -->
+    <string name="settings_heading">Settings</string>
+    <string name="error_host">Server not found: %1$s</string>
+    <string name="error_unreachable">Cannot reach %1$s.\nIs Waypoint running?</string>
+    <string name="error_generic">Page failed to load: %1$s</string>
+    <string name="no_browser">No browser available</string>
+
+    <!-- sign-in prompt -->
+    <string name="signin_title">Sign in</string>
+    <string name="signin_message">The saved admin password was not accepted. Enter the password for this server.</string>
+    <string name="signin_go">Sign in</string>
+    <string name="signin_failed">Login failed - try again</string>
+
+    <!-- setup screen -->
+    <string name="setup_heading">Waypoint Pocket</string>
+    <string name="setup_subtitle">Connect to your Waypoint server</string>
+    <string name="setup_label_url">Server address</string>
+    <string name="setup_url_hint">192.0.2.10:4010</string>
+    <string name="setup_label_password">Admin password</string>
+    <string name="setup_cleartext">Unencrypted HTTP - fine on a LAN or Tailscale, exposed on the open internet.</string>
+    <string name="setup_test">Test connection</string>
+    <string name="setup_save">Save and open</string>
+    <string name="setup_bad_url">Not a valid server address. Try host:port, e.g. 192.0.2.10:4010</string>
+    <string name="setup_testing">Testing...</string>
+    <string name="setup_connected">Connected to %1$s</string>
+    <string name="setup_failed">Could not connect: %1$s</string>
+    <string name="setup_saving">Saving...</string>
+
+    <!-- settings screen -->
+    <string name="settings_password_set">New password (leave blank to keep)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_clear_all">Clear all data</string>
+    <string name="clear_all_title">Clear all data?</string>
+    <string name="clear_all_message">Server URL, password and session cookies are removed. You will set up the connection again.</string>
+    <string name="clear_all_go">Clear</string>
 </resources>

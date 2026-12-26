@@ -113,3 +113,20 @@ signs debug builds with it; local builds use the same file via
 **Trade-off.** "Debug" APKs are not signed with the Android debug key;
 accepted - the point is stable signing identity, and a future release
 keystore replaces both.
+
+## D9 - App-settings entry point: overflow menu on a slim toolbar
+
+**Context.** The product invariant makes the main screen the WebView.
+The settings screen (server URL, password, clear all data) needs an
+entry point; the offline panel carries a Settings button, but while the
+dashboard is online nothing native does.
+
+**Decision.** A 48dp Toolbar above the WebView, title hidden, carrying
+one overflow item ("Settings"). The dashboard header sits untouched
+below it.
+
+**Trade-off.** One strip of native chrome above the dashboard - a small
+visual seam - instead of hiding settings behind a long-press gesture or
+the offline screen alone. Rejected alternative: intercepting the
+dashboard's own Settings tab via JS, but that tab configures the
+gateway, not the app, and the spec excludes a JS bridge.
