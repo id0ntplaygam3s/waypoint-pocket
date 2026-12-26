@@ -4,7 +4,7 @@
 LLM gateway - your fleet's dashboard, in your pocket.**
 
 [![tests](https://github.com/id0ntplaygam3s/waypoint-pocket/actions/workflows/ci.yml/badge.svg)](https://github.com/id0ntplaygam3s/waypoint-pocket/actions/workflows/ci.yml)
-![version](https://img.shields.io/github/v/release/id0ntplaygam3s/waypoint-pocket?label=version)
+[![version](https://img.shields.io/github/v/tag/id0ntplaygam3s/waypoint-pocket?label=version)](https://github.com/id0ntplaygam3s/waypoint-pocket/releases)
 [![license: MIT + Commons Clause](https://img.shields.io/badge/license-MIT_+_Commons_Clause-green)](LICENSE)
 
 Waypoint Pocket is a thin Android shell around the live Waypoint dashboard:
