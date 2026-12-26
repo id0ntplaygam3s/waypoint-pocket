@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/wp_bg"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
     <LinearLayout
@@ -76,6 +77,7 @@
 
         <Button
             android:id="@+id/btn_save"
+            style="@style/Widget.WaypointPocket.Button.Accent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -83,11 +85,10 @@
 
         <Button
             android:id="@+id/btn_clear_all"
+            style="@style/Widget.WaypointPocket.Button.Danger"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/settings_clear_all"
-            style="?android:attr/borderlessButtonStyle"
-            android:textColor="@color/wp_red" />
+            android:text="@string/settings_clear_all" />
     </LinearLayout>
 </ScrollView>

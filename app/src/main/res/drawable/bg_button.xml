@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dashboard default button (wp/dashboard/index.html button{}):
+     raised fill, 1px border2 stroke, radius-sm (6dp) corners.
+     Disabled dims to .45 opacity like button:disabled; the ripple
+     stands in for :hover. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#339AA4B2">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#731A212C" />
+            <stroke android:width="1dp" android:color="#733A4556" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/wp_raised" />
+            <stroke android:width="1dp" android:color="@color/wp_border2" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+</ripple>

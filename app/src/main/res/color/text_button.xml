@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Button text: text colour, dimmed to .45 opacity when disabled
+     (button:disabled). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="#73E6E9EF" />
+    <item android:color="@color/wp_text" />
+</selector>

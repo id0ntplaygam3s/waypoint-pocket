@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dashboard accent button (button.accent / .widebtn): no fill,
+     accent text, 1px border color-mix(accent 55%, transparent) =
+     #8C60A5FA, radius (8dp) corners. The ripple (#1A60A5FA, accent
+     10%) stands in for :hover. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#1A60A5FA">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="#7360A5FA" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="#8C60A5FA" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</ripple>
