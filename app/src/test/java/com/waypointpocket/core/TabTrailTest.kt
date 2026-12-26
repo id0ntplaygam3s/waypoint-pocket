@@ -77,10 +77,16 @@ class TabTrailTest {
     }
 
     @Test
-    fun seedWithNullStartsEmpty() {
+    fun seedWithNullStartsAtTheBareUrl() {
+        // The bare load URL is a seeded state: back from the first
+        // tapped tab must return to it, not fall through to the gate.
         val trail = TabTrail()
         trail.observe("#a")
         trail.seed(null)
-        assertEquals(0, trail.size)
+        assertEquals(1, trail.size)
+        assertNull(trail.back())
+        trail.observe("#b")
+        assertEquals("", trail.back())
+        assertEquals(1, trail.size)
     }
 }

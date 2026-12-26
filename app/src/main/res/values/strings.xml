@@ -13,6 +13,7 @@
     <string name="error_unreachable">Cannot reach %1$s.\nIs Waypoint running?</string>
     <string name="error_generic">Page failed to load: %1$s</string>
     <string name="no_browser">No browser available</string>
+    <string name="back_exit_hint">Press back again to exit</string>
 
     <!-- sign-in prompt -->
     <string name="signin_title">Sign in</string>

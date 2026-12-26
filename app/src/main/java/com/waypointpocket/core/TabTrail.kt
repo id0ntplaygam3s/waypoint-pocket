@@ -12,8 +12,11 @@ package com.waypointpocket.core
  * Deliberately dashboard-agnostic: a fragment is just a visited URL
  * state. Nothing inspects the page, injects script or assumes what a
  * fragment means, so any future dashboard works - one that stops using
- * fragments simply produces an empty trail, and back falls through to
- * the WebView history and then the exit gate.
+ * fragments simply produces a bare-only trail, and back falls through
+ * to the WebView history and then the exit gate.
+ *
+ * Entries are fragments ("#routing") or the empty string for the bare
+ * load URL a session was seeded with.
  */
 class TabTrail(private val max: Int = DEFAULT_MAX) {
 
@@ -34,9 +37,10 @@ class TabTrail(private val max: Int = DEFAULT_MAX) {
     }
 
     /**
-     * Drop the current fragment and return the previous one, or null
+     * Drop the current entry and return the previous one, or null
      * when there is nothing to walk back to (the trail keeps its last
-     * entry so repeated backs do not empty it).
+     * entry so repeated backs do not empty it). The empty string is a
+     * legal return: it means "the bare load URL".
      */
     fun back(): String? {
         if (hashes.size <= 1) return null
@@ -45,13 +49,16 @@ class TabTrail(private val max: Int = DEFAULT_MAX) {
     }
 
     /**
-     * Start over (fresh load, new server, or a real page navigation
-     * without a fragment): the trail reflects only states visited from
-     * now on. A null or empty [fragment] starts empty.
+     * Start over (fresh load, new server, or a returning session): the
+     * trail reflects only states visited from now on, seeded with the
+     * state being loaded. A null or empty [fragment] seeds the bare
+     * load URL - the dashboard's initial state carries no fragment of
+     * its own (it normalises in JS without writing the hash), so back
+     * from the first tapped tab must still have somewhere to go.
      */
     fun seed(fragment: String?) {
         hashes.clear()
-        if (!fragment.isNullOrEmpty()) hashes.add(fragment)
+        hashes.add(fragment ?: "")
     }
 
     companion object {

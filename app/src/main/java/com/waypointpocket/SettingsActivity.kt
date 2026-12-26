@@ -88,8 +88,10 @@ class SettingsActivity : AppCompatActivity() {
         val urlChanged = newOrigin != prefs.serverUrl
 
         if (urlChanged) {
-            // The password and the session belong to the old server (D6).
+            // The password and the session belong to the old server (D6);
+            // so does the remembered tab (D10).
             secrets.clearPassword()
+            prefs.lastTabHash = null
             android.webkit.CookieManager.getInstance().removeAllCookies(null)
         }
         val password = passwordField.text.toString()
@@ -105,6 +107,7 @@ class SettingsActivity : AppCompatActivity() {
             .setMessage(R.string.clear_all_message)
             .setPositiveButton(R.string.clear_all_go) { _, _ ->
                 prefs.serverUrl = null
+                prefs.lastTabHash = null
                 secrets.clearPassword()
                 android.webkit.CookieManager.getInstance().removeAllCookies(null)
                 finish()   // MainActivity sees no URL and opens Setup
