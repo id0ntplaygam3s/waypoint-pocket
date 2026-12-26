@@ -35,6 +35,27 @@ automatically.
   back button walks the dashboard history, rotation keeps state, external
   links open in the phone browser.
 
+## Screenshots
+
+<table>
+<tr>
+<td><img src="docs/screenshots/setup.png" width="320" alt="First-run setup screen"></td>
+<td><img src="docs/screenshots/dashboard.png" width="320" alt="Live dashboard, signed in"></td>
+</tr>
+<tr>
+<td align="center">First-run setup</td>
+<td align="center">The live dashboard, signed in</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/settings.png" width="320" alt="Native settings screen"></td>
+<td><img src="docs/screenshots/offline.png" width="320" alt="Offline panel"></td>
+</tr>
+<tr>
+<td align="center">Native settings</td>
+<td align="center">Offline panel with Retry and Settings</td>
+</tr>
+</table>
+
 ## Install
 
 Debug-signed APKs are attached to

@@ -35,6 +35,8 @@
   dashboard favicon SVG.
 - D8 Fixed debug keystore: generated once with keytool, committed nowhere; local copy
   gitignored, base64 as GH Actions secret; CI signs debug builds with it.
+- D9 App-settings entry: 48dp Toolbar above the WebView with an overflow "Settings" item
+  (only native chrome; the offline panel also carries Settings).
 
 ## Milestones
 1. M1 Repo scaffold: gh repo create (private), initial commit on main (README, AGENTS,
@@ -59,4 +61,9 @@
 - Everything is additive; rollback = git revert.
 
 ## Status
-- [ ] M1  - [ ] M2  - [ ] M3  - [ ] M4  - [ ] M5
+- [x] M1  scaffold on main (9d98484), CI green
+- [x] M2  skeleton: PR #1 merged (b7a0250), CI green
+- [x] M3  screens + auto sign-in: PR #2 open, smoke 2 clean passes
+      (31 tests green; offline-panel bug found+fixed+verified)
+- [ ] M4  polish: smoke done; README screenshots + decisions polish pending
+- [ ] M5  release: KEYSTORE_BASE64 secret, CHANGELOG date flip, tag v0.1.0
