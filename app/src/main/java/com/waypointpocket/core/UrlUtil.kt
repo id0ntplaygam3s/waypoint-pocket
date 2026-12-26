@@ -120,6 +120,19 @@ object UrlUtil {
         return false
     }
 
+    /**
+     * The URL fragment ("#routing") of a live WebView URL, or null when
+     * there is none. The fragment is kept verbatim, '#' included, so it
+     * can be appended to an origin to reload the same page state
+     * (docs/decisions.md D10).
+     */
+    fun fragmentOf(url: String?): String? {
+        if (url == null) return null
+        val hash = url.indexOf('#')
+        if (hash < 0 || hash == url.length - 1) return null
+        return url.substring(hash)
+    }
+
     private fun parsePort(part: String): Int? {
         if (part.isEmpty() || part.length > 5) return null
         if (!part.all { it.isDigit() }) return null
