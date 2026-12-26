@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
+## 0.1.2 - 2026-12-26
+
+- **Fixed: pull-to-refresh on scrolled tables.** The dashboard scrolls
+  its tables inside the page, and the refresh gate only saw the window
+  scroll: a pull on a scrolled table refreshed instead of scrolling the
+  table. The gesture now arms only when the window and the scroller
+  under the touch are at their top; a pull on a scrolled table scrolls
+  that table back to its top.
+- **Fixed: refresh on tab pages.** On a tab (e.g. the routing table,
+  which keeps its tab in the URL) the refresh reloaded nothing - the
+  same-fragment URL made the navigation a no-op. A user-initiated
+  refresh now reloads the document and keeps the current tab.
+
 ## 0.1.1 - 2026-12-26
 
 - **Added: launch splash.** A short branded splash on start, toggleable

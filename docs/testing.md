@@ -46,8 +46,10 @@ Smoke checklist (each item is a regression-test candidate when it breaks):
 4. Wrong password: sign-in prompt asks once, no loop.
 5. Server restart (kill + relaunch Waypoint): auto re-login works.
 6. Network loss: offline screen with Retry and Settings.
-7. Pull to refresh works only at the top of the page and keeps the
-   current tab.
+7. Pull to refresh works only at the very top and keeps the current
+   tab: a pull on a scrolled table (expand the routing decisions,
+   scroll the table, pull inside it) scrolls the table back to its top
+   instead of refreshing; a pull at the top reloads the page.
 8. Back chain: tap a dashboard tab, back returns to it, the next back
    toasts, a third back exits.
 9. Rotation keeps the page, the current tab and sign-in state.

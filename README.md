@@ -31,8 +31,9 @@ automatically.
   on the main screen, or from the offline screen. The password is
   encrypted with Android Keystore, never logged, excluded from backups,
   and only ever sent to the configured origin.
-- **Phone-first behaviour.** Pull to refresh (only at the top of the
-  page), a back button that returns to the last dashboard tab you tapped
+- **Phone-first behaviour.** Pull to refresh (only at the very top - the
+  page and any scrolled table under your finger must be at their top),
+  a back button that returns to the last dashboard tab you tapped
   before asking to confirm exit, the last tab restored across restarts,
   rotation keeps state, and external links open in the phone browser.
 

@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -23,7 +24,9 @@ import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.waypointpocket.core.AuthFlow
 import com.waypointpocket.core.ExitGate
+import com.waypointpocket.core.InnerScrollProbe
 import com.waypointpocket.core.Prefs
+import com.waypointpocket.core.RefreshGate
 import com.waypointpocket.core.SecretStore
 import com.waypointpocket.core.TabTrail
 import com.waypointpocket.core.UrlUtil
@@ -34,8 +37,9 @@ import org.json.JSONObject
  * The main screen: a full-screen WebView loading the live Waypoint
  * dashboard (the product invariant - AGENTS.md). Native extras: the auto
  * sign-in flow (D2/D3), an offline/error panel with Retry and Settings,
- * pull-to-refresh at the top of the page only, and the back button
- * walking the recorded tab trail, then the WebView history, then a
+ * pull-to-refresh at the very top only - the window and any inner
+ * scroller must be at their top (D13) - and the back button walking the
+ * recorded tab trail, then the WebView history, then a
  * confirm-then-exit gate (D10).
  */
 class MainActivity : AppCompatActivity() {
@@ -67,6 +71,9 @@ class MainActivity : AppCompatActivity() {
     /** csrf token from a fresh login, waiting to be written into localStorage. */
     private var pendingCsrf: String? = null
 
+    /** Whether a pull may arm the refresh: window and inner scrollers (D13). */
+    private val refreshGate = RefreshGate()
+
     /** Set when the main frame failed; keeps the error panel up through
      *  the built-in error page's onPageFinished. */
     private var lastMainFrameError = false
@@ -89,8 +96,8 @@ class MainActivity : AppCompatActivity() {
 
         setupWebView()
 
-        swipe.setOnRefreshListener { beginLoad() }
-        findViewById<Button>(R.id.btn_retry).setOnClickListener { beginLoad() }
+        swipe.setOnRefreshListener { beginLoad(reload = true) }
+        findViewById<Button>(R.id.btn_retry).setOnClickListener { beginLoad(reload = true) }
         findViewById<Button>(R.id.btn_error_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -211,6 +218,10 @@ class MainActivity : AppCompatActivity() {
                     web.isVisible = true
                 }
                 lastMainFrameError = false
+                // Fresh document: reset the gate and reinstall the
+                // inner-scroll probe (idempotent; D13).
+                refreshGate.innerScrolledUp = false
+                view.evaluateJavascript(InnerScrollProbe.INSTALL, null)
                 // Install the fresh csrf token into the dashboard's own
                 // localStorage key, then reload once so the page picks it up.
                 val csrf = pendingCsrf
@@ -236,21 +247,41 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Pull to refresh only works at the top of the page.
-        web.setOnScrollChangeListener { _, _, _, _, _ ->
-            swipe.isEnabled = web.scrollY == 0
+        // Pull to refresh arms only at the very top: the window and any
+        // inner scroller under the touch must be at their top (D13). The
+        // dashboard scrolls its tables inside the page, invisible to
+        // native scroll listeners, so the touch probe feeds the gate.
+        swipe.setOnChildScrollUpCallback { _, _ ->
+            refreshGate.childCanScrollUp(web.canScrollVertically(-1))
+        }
+        web.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN ||
+                ev.actionMasked == MotionEvent.ACTION_MOVE
+            ) {
+                web.evaluateJavascript(InnerScrollProbe.QUERY) { result ->
+                    refreshGate.innerScrolledUp = result == "true"
+                }
+            }
+            false
         }
     }
 
     // ---- load / auth flow ----
 
-    private fun beginLoad() {
+    /**
+     * @param reload true when the user asked for a refresh (swipe or
+     *   Retry): the loaded document reloads in place, keeping the
+     *   current tab. The automatic path keeps the fragment-first
+     *   loadUrl semantics (D10, D13).
+     */
+    private fun beginLoad(reload: Boolean = false) {
         val origin = prefs.serverUrl ?: return
         lastMainFrameError = false
+        refreshGate.innerScrolledUp = false
         swipe.isRefreshing = true
         Thread {
             val outcome = resolveAuth(origin)
-            runOnUiThread { applyOutcome(origin, outcome) }
+            runOnUiThread { applyOutcome(origin, outcome, reload) }
         }.start()
     }
 
@@ -261,7 +292,7 @@ class MainActivity : AppCompatActivity() {
      * one restores the session (process death, fresh instance). The
      * trail is re-seeded from it, so a reload is a fresh session.
      */
-    private fun loadDashboard(origin: String) {
+    private fun loadDashboard(origin: String, reload: Boolean = false) {
         val fragment = if (loadedOrigin == origin) {
             UrlUtil.fragmentOf(web.url) ?: prefs.lastTabHash
         } else {
@@ -269,7 +300,14 @@ class MainActivity : AppCompatActivity() {
         }
         loadedOrigin = origin
         tabTrail.seed(fragment)
-        web.loadUrl(dashboardUrl(origin, fragment))
+        // A tab lives in the URL fragment, so loadUrl on the same URL is
+        // a fragment-only navigation that reloads nothing (D13): a
+        // user-initiated refresh reloads the document instead.
+        if (reload) {
+            web.reload()
+        } else {
+            web.loadUrl(dashboardUrl(origin, fragment))
+        }
     }
 
     /** origin + "/" with no fragment, origin + fragment with one. */
@@ -324,13 +362,17 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun applyOutcome(origin: String, outcome: AuthFlow.Outcome) {
+    private fun applyOutcome(
+        origin: String,
+        outcome: AuthFlow.Outcome,
+        reload: Boolean = false
+    ) {
         swipe.isRefreshing = false
         when (outcome) {
             is AuthFlow.Outcome.AskPassword -> askForPassword(origin)
             // Load, LoadOpen and LoadSignedIn all load the dashboard; the
             // session cookie and csrf were already installed in resolveAuth.
-            else -> loadDashboard(origin)
+            else -> loadDashboard(origin, reload)
         }
     }
 
@@ -388,6 +430,9 @@ class MainActivity : AppCompatActivity() {
         }
         errorPanel.isVisible = true
         web.isVisible = false
+        // The error panel owns the screen: no touch reaches the probe,
+        // so a stale inner-scroll flag must not block the pull (D13).
+        refreshGate.innerScrolledUp = false
     }
 
     // ---- helpers ----
