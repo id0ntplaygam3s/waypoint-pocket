@@ -114,9 +114,9 @@ class SetupActivity : AppCompatActivity() {
             // still save: the offline screen offers Retry.
             val origin = testedOrigin ?: firstReachableOrFirst(raw)
             runOnUiThread {
-                prefs.serverUrl = origin
+                prefs.addProfile(origin)
                 val password = passwordField.text.toString()
-                if (password.isNotEmpty()) secrets.setPassword(password)
+                if (password.isNotEmpty()) secrets.setPassword(origin, password)
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()
             }

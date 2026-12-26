@@ -3,6 +3,28 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
+## 0.2.0 - 2026-12-26
+
+- **Added: server profiles.** Settings lists the saved servers: tap
+  one to make it active, add another, or remove one. Each server
+  keeps its own admin password and its own remembered dashboard tab.
+  A single-server install migrates over on first launch.
+- **Added: rename keeps the sign-in.** Changing a server's URL in
+  settings renames that profile - the password and the remembered tab
+  move with it - instead of clearing the server, the password, the
+  tab and every cookie.
+- **Added: haptic tick on pull-to-refresh.** When a pull drags far
+  enough that releasing would refresh, the device ticks once (if the
+  system haptics setting allows).
+- **Fixed: tab lost on process death.** The current tab is persisted
+  on every tab change, not only when the app pauses; a kill that
+  skips pause (swiped from recents, low memory) no longer loses it.
+- **Changed: the refresh gate sees the whole page.** A pull on the
+  sticky header no longer arms the refresh while a table elsewhere on
+  the page is scrolled: the gate now blocks whenever any scroller on
+  the page is scrolled, so a pull anywhere arms only when everything
+  is at its top.
+
 ## 0.1.2 - 2026-12-26
 
 - **Fixed: pull-to-refresh on scrolled tables.** The dashboard scrolls

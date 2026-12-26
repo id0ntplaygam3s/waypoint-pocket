@@ -18,7 +18,9 @@
         app:popupTheme="@style/ThemeOverlay.AppCompat.Dark"
         xmlns:app="http://schemas.android.com/apk/res-auto" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    <!-- HapticSwipeRefreshLayout: the stock swipe-to-refresh plus the
+         haptic tick when a pull commits to refreshing (D15). -->
+    <com.waypointpocket.HapticSwipeRefreshLayout
         android:id="@+id/swipe"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -70,5 +72,5 @@
                     android:textColor="@color/wp_muted" />
             </LinearLayout>
         </FrameLayout>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </com.waypointpocket.HapticSwipeRefreshLayout>
 </LinearLayout>
