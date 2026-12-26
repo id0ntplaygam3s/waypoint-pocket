@@ -47,6 +47,10 @@ class MainActivity : AppCompatActivity() {
     /** csrf token from a fresh login, waiting to be written into localStorage. */
     private var pendingCsrf: String? = null
 
+    /** Set when the main frame failed; keeps the error panel up through
+     *  the built-in error page's onPageFinished. */
+    private var lastMainFrameError = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
@@ -140,8 +144,11 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 swipe.isRefreshing = false
-                errorPanel.isVisible = false
-                web.isVisible = true
+                if (!lastMainFrameError) {
+                    errorPanel.isVisible = false
+                    web.isVisible = true
+                }
+                lastMainFrameError = false
                 // Install the fresh csrf token into the dashboard's own
                 // localStorage key, then reload once so the page picks it up.
                 val csrf = pendingCsrf
@@ -160,7 +167,10 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest,
                 error: WebResourceError
             ) {
-                if (request.isForMainFrame) showError(error)
+                if (request.isForMainFrame) {
+                    lastMainFrameError = true
+                    showError(error)
+                }
             }
         }
 
@@ -174,6 +184,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun beginLoad() {
         val origin = prefs.serverUrl ?: return
+        lastMainFrameError = false
         swipe.isRefreshing = true
         Thread {
             val outcome = resolveAuth(origin)
