@@ -1,0 +1,115 @@
+# Decisions
+
+Durable design decisions for Waypoint Pocket. Each entry: context, decision,
+trade-off. Add an entry whenever a choice had two plausible outcomes; the
+autonomy rule is to decide and record, not to ask.
+
+## D1 - Stack: platform WebView, four dependencies
+
+**Context.** The app shows the live Waypoint dashboard; the spec asks for
+Kotlin and few dependencies.
+
+**Decision.** Kotlin + platform `WebView` + `HttpURLConnection` + the
+framework `org.json`. Dependencies: androidx core-ktx, appcompat,
+swiperefreshlayout; junit for tests. No OkHttp, no Retrofit, no Compose, no
+Room, no security-crypto library.
+
+**Trade-off.** Hand-rolled HTTP and Keystore code (~150 lines) instead of
+battle-tested libraries; accepted because the surface is small (two
+endpoints, one cipher) and the dependency list stays auditable.
+
+## D2 - Auto sign-in through the dashboard's own auth flow
+
+**Context.** Waypoint auth = `POST /admin/login` with a JSON password; the
+response sets an HttpOnly `wp_session` cookie and returns a CSRF token the
+dashboard keeps in `localStorage` (`wp.admin_csrf`) and sends as
+`X-CSRF-Token` on mutations. Sessions live in server memory, so a server
+restart expires them while the cookie survives.
+
+**Decision.** The app performs the same `POST /admin/login` natively, then
+copies the returned cookie into the WebView `CookieManager` and the CSRF
+token into the dashboard's `localStorage` key, then reloads the dashboard.
+On every load with a saved password it first probes `GET /admin/api/dashboard`
+with the stored cookie; a 401 (restart/expiry) triggers exactly one re-login.
+Login failure asks the user; it never loops.
+
+**Trade-off.** Native code mirrors part of the dashboard's session handling
+instead of driving the page's sign-in form through JS injection. Chosen
+because `evaluateJavascript` cannot await the page's async fetch reliably
+and a JS bridge was excluded by the spec.
+
+## D3 - Open mode (no password server) with a saved password
+
+**Context.** Waypoint's `login_required` defaults to false: the admin API is
+open and `/admin/login` answers 401 when no password is set server-side.
+
+**Decision.** If login 401s but an unauthenticated `GET /admin/api/dashboard`
+succeeds, the server is in open mode: proceed unsigned and keep the saved
+password (the server may flip to `login_required` later).
+
+**Trade-off.** A wrong password on an open-mode server is silently tolerated.
+Accepted: the dashboard works either way, and the settings screen can clear
+it.
+
+## D4 - URL handling
+
+**Decision.** A URL with an explicit scheme is used as given. A bare
+`host:port` is tested with HTTP first, then HTTPS; the winner is stored with
+its scheme. The stored value is normalised to `scheme://host[:port]` (no
+trailing slash, no path) - the dashboard is always loaded from `/`.
+
+**Trade-off.** Double-probe on first test of a bare host; accepted because
+LAN servers are usually plain HTTP and Tailscale often HTTPS.
+
+## D5 - Cleartext HTTP
+
+**Context.** The spec allows cleartext for LAN and Tailscale. Network
+security-config domains cannot express IP ranges (LAN IPs, Tailscale's
+100.64.0.0/10).
+
+**Decision.** Cleartext permitted app-wide (`network_security_config.xml`),
+with a warning on the setup screen whenever the configured scheme is `http`.
+
+**Trade-off.** Cleartext is allowed to any host, not just LAN/Tailscale; the
+setup-screen warning is the guard rail.
+
+## D6 - Password storage
+
+**Decision.** The admin password is encrypted with an AES-256-GCM key
+generated once in the Android Keystore (`AndroidKeystore`-backed), stored as
+base64 ciphertext in a dedicated SharedPreferences file that is excluded
+from cloud backup and device-to-device transfer. The password is never
+logged, never leaves the configured origin, and is cleared (with cookies)
+when the server URL changes.
+
+**Trade-off.** A hand-rolled cipher wrapper instead of
+androidx security-crypto; same reasoning as D1. Keystore keys do not survive
+a reinstall-from-scratch backup restore - the password is simply re-entered.
+
+## D7 - App icon from the dashboard favicon
+
+**Context.** The dashboard favicon is an SVG: dark tile (`#0b0e14`, rx 7) +
+accent circle-W (`#60a5fa`).
+
+**Decision.** Adaptive icon: same dark tile as background colour, foreground
+a vector drawing of the circle + W (the monospace glyph re-drawn as strokes,
+since vector drawables cannot carry text). Colours and radii for native
+screens come from the dashboard's CSS custom properties.
+
+**Trade-off.** The W is an approximation of the favicon's font glyph;
+accepted for a one-colour stroke icon.
+
+## D8 - Fixed debug keystore via CI secret
+
+**Context.** No release keystore yet; debug builds must install over each
+other on the same phone (different signing keys force an uninstall).
+
+**Decision.** One keystore generated once with `keytool`
+(`scripts/gen-debug-keystore.sh`), gitignored locally, base64-encoded into
+the `KEYSTORE_BASE64` GitHub Actions secret (+ password/alias secrets). CI
+signs debug builds with it; local builds use the same file via
+`keystore.properties`.
+
+**Trade-off.** "Debug" APKs are not signed with the Android debug key;
+accepted - the point is stable signing identity, and a future release
+keystore replaces both.

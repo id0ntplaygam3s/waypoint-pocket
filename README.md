@@ -1,0 +1,58 @@
+# Waypoint Pocket
+
+**Android companion for the [Waypoint](https://github.com/id0ntplaygam3s/waypoint)
+LLM gateway - your fleet's dashboard, in your pocket.**
+
+[![tests](https://github.com/id0ntplaygam3s/waypoint-pocket/actions/workflows/ci.yml/badge.svg)](https://github.com/id0ntplaygam3s/waypoint-pocket/actions/workflows/ci.yml)
+![version](https://img.shields.io/github/v/release/id0ntplaygam3s/waypoint-pocket?label=version)
+[![license: MIT + Commons Clause](https://img.shields.io/badge/license-MIT_+_Commons_Clause-green)](LICENSE)
+
+Waypoint Pocket is a thin Android shell around the live Waypoint dashboard:
+the main screen is a WebView loading the real dashboard from your server, so
+every panel, chart and admin edit you see is the dashboard itself - nothing
+is rebuilt natively. A first-run setup wizard points the app at your
+gateway, and an optional admin password signs the dashboard in
+automatically.
+
+## Features
+
+- **Live dashboard, full screen.** Loaded from your Waypoint server over
+  HTTP(S) on the LAN, Tailscale, or anywhere reachable.
+- **First-run setup.** Server URL with port, a Test connection step with
+  clear error messages, optional admin password, and a cleartext-HTTP
+  warning.
+- **Automatic sign-in.** When a password is saved, the app signs in through
+  the dashboard's own auth flow - the session cookie and CSRF token both
+  work - including after a server restart or session expiry. One attempt;
+  on failure it asks, never loops.
+- **Offline screen** with Retry and Settings when the server is unreachable.
+- **Native settings.** Change the server URL or password, or clear all app
+  data. The password is encrypted with Android Keystore, never logged,
+  excluded from backups, and only ever sent to the configured origin.
+- **Phone-first behaviour.** Pull to refresh (only at the top of the page),
+  back button walks the dashboard history, rotation keeps state, external
+  links open in the phone browser.
+
+## Install
+
+Debug-signed APKs are attached to
+[releases](https://github.com/id0ntplaygam3s/waypoint-pocket/releases).
+All builds share one fixed debug keystore, so a new APK installs over an
+old one without uninstalling.
+
+1. Download `waypoint-pocket-debug.apk` from the latest release.
+2. Open it on the phone (allow install-from-unknown-apps if prompted).
+3. Launch Waypoint Pocket and enter your server URL, e.g.
+   `http://192.0.2.10:4010`.
+
+## Requirements
+
+- Android 8.0+ (minSdk 26).
+- A reachable Waypoint gateway (any version with the dashboard).
+
+## Docs
+
+- `docs/decisions.md` - design decisions and trade-offs.
+- `docs/testing.md` - unit tests and the emulator smoke procedure.
+- `docs/upstream-needs.md` - dashboard issues only Waypoint can fix.
+- `CONTRIBUTING.md` / `AGENTS.md` - house rules for contributors and agents.

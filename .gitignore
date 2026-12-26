@@ -1,0 +1,18 @@
+# secrets & local state - never commit
+local.properties
+*.keystore
+*.jks
+keystore.properties
+
+# gradle / build
+.gradle/
+build/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ide / os
+.idea/
+*.iml
+.DS_Store
