@@ -67,17 +67,18 @@ status bar, back exits too eagerly, and a toggleable quick splash was
 requested. Stays a patch release - minor bumps are reserved for large
 pieces of work (AGENTS.md Releases).
 
-- [ ] A  core: TabTrail (records observed URL fragments, dashboard-
+- [x] A  core: TabTrail (records observed URL fragments, dashboard-
       agnostic), ExitGate (toast-then-exit window), UrlUtil.fragmentOf,
       unit tests for all three
-- [ ] B  MainActivity: observe fragments via doUpdateVisitedHistory; back
+- [x] B  MainActivity: observe fragments via doUpdateVisitedHistory; back
       chain = trail pop -> web history (only while the trail is empty) ->
       toast -> exit; restore the last tab on load (live URL, then prefs);
       capture the fragment on pause; clear-all clears the stored tab
-- [ ] C  theme: dashboard-matched buttons (raised / accent / ghost, ripple,
-      no caps) via buttonStyle + dialog-bar styles; fitsSystemWindows on
-      the roots so the toolbar clears the status bar (edge-to-edge)
-- [ ] D  splash: SplashActivity launcher (circle-W, ~450 ms), Prefs
+- [x] C  theme: dashboard-matched buttons (raised / accent / danger,
+      ripple, no caps) via buttonStyle + dialog-bar styles;
+      fitsSystemWindows on the roots so the toolbar clears the status
+      bar (edge-to-edge)
+- [x] D  splash: SplashActivity launcher (circle-W, ~450 ms), Prefs
       .splashEnabled (default on) toggled in Settings and saved with Save
 - [ ] E  docs: README features/settings + fresh screenshots, decisions
       D10-D12, testing.md checklist, upstream-needs update, CHANGELOG
@@ -100,3 +101,5 @@ back degrades to web history -> toast -> exit.
 - [x] M4  polish: 2 clean smoke passes; README gallery + D8 fix (PR #3)
 - [x] M5  release: KEYSTORE_BASE64 set, CHANGELOG dated, v0.1.0
       pre-release with APK; release APK installs over local build
+- 0.1.1: A-D implemented (branch 0.1.1-polish, 45 unit tests green);
+      E docs done, F emulator smoke + G ship pending

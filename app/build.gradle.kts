@@ -13,8 +13,8 @@ android {
         applicationId = "com.waypointpocket"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     // Fixed debug signing identity (docs/decisions.md D8): when

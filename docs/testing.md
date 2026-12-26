@@ -39,16 +39,24 @@ adb shell am start -n com.waypointpocket/.MainActivity
 
 Smoke checklist (each item is a regression-test candidate when it breaks):
 
-1. First run: setup screen, Test connection, save.
+1. First run: splash, then setup screen, Test connection, save.
 2. Wrong URL: clear error, stays on setup.
-3. Dashboard renders full screen; external link opens in the browser.
+3. Dashboard renders full screen; the toolbar sits clear of the status
+   bar; external link opens in the browser.
 4. Wrong password: sign-in prompt asks once, no loop.
 5. Server restart (kill + relaunch Waypoint): auto re-login works.
 6. Network loss: offline screen with Retry and Settings.
-7. Pull to refresh works only at the top of the page.
-8. Back button walks dashboard history, then exits.
-9. Rotation keeps the page and sign-in state.
-10. Settings: change URL (password + cookies cleared), clear all data.
+7. Pull to refresh works only at the top of the page and keeps the
+   current tab.
+8. Back chain: tap a dashboard tab, back returns to it, the next back
+   toasts, a third back exits.
+9. Rotation keeps the page, the current tab and sign-in state.
+10. Tab restore: restart the app on the same server and it lands on the
+    last visited tab; changing the server URL or clearing all data
+    clears it.
+11. Splash toggle: off in settings makes the next launch instant; on
+    again brings the splash back.
+12. Settings: change URL (password + cookies cleared), clear all data.
 
 Screenshots for the README come from the same runs
 (`adb exec-out screencap -p > docs/screenshot-*.png`).
