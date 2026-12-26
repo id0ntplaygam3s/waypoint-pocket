@@ -205,3 +205,35 @@ default was the alternative; rejected because the beat was asked for.
 A theme-attribute splash screen (API 31+) was the other option;
 rejected because it cannot be toggled per-user and minSdk 26 would
 need a second code path anyway.
+
+## D13 - Pull-to-refresh: gate on inner scrollers, reload the document
+
+**Context.** Pull-to-refresh armed whenever the WebView's window scroll
+was at the top. The dashboard scrolls its tables inside the page
+(`.tablewrap` overflow, `.tall` max-height), so a pull on a scrolled
+table refreshed the page instead of scrolling the table. On tab pages
+the refresh itself was also a no-op: the tab lives in the URL fragment,
+so loading the same URL was a fragment-only, same-document navigation
+that reloaded nothing - the spinner spun and the page stayed.
+
+**Decision.** The gesture arms only when the window and every scroller
+under the touch are at their top: `SwipeRefreshLayout` gets a
+`canChildScrollUp` callback combining `WebView` window scroll with a
+probed inner state (`RefreshGate`). A read-only capture-phase probe
+(`InnerScrollProbe`, installed on every page load) records, on each
+touch and scroll, whether the scroller at the last touch point - or any
+of its ancestors - is scrolled away from its top; the native side reads
+it with `evaluateJavascript` on touch events. A user-initiated refresh
+(swipe or Retry) reloads the document instead of re-loading the URL,
+which keeps the current tab; the automatic load keeps the
+fragment-first `loadUrl` semantics (D10).
+
+**Trade-off.** A scoped exception to the no-JS-bridge rule (D2, D10):
+the probe reads scroll geometry, never dashboard state or data, and the
+page stays the source of truth - it is re-probed on every touch, so a
+frame of lag only delays a drag, and a stale flag self-corrects on the
+next scroll or touch. Gating on the window alone cannot see inner
+scrollers; a JS bridge owning refresh decisions would invert the
+invariant. The probe assumes touch-driven scrolling (the dashboard's
+own tables are); a wheel-only scroll would leave the flag stale between
+touches until the next one.
