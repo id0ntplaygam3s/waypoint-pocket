@@ -11,5 +11,71 @@
         <item name="android:navigationBarColor">@color/wp_bg</item>
         <item name="android:textColorPrimary">@color/wp_text</item>
         <item name="android:textColorSecondary">@color/wp_muted</item>
+
+        <!-- Dashboard-matched controls (docs/decisions.md D11): buttons,
+             inputs and dialog buttons take the dashboard's own look. -->
+        <item name="buttonStyle">@style/Widget.WaypointPocket.Button</item>
+        <item name="android:buttonStyle">@style/Widget.WaypointPocket.Button</item>
+        <item name="editTextStyle">@style/Widget.WaypointPocket.EditText</item>
+        <item name="android:editTextStyle">@style/Widget.WaypointPocket.EditText</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.WaypointPocket.Dialog</item>
+    </style>
+
+    <!-- Dashboard default button: raised fill, 1px border2 border,
+         radius-sm corners, no caps (index.html button{}). -->
+    <style name="Widget.WaypointPocket.Button" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_button</item>
+        <item name="android:textColor">@color/text_button</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">9dp</item>
+    </style>
+
+    <!-- Dashboard .accent / .widebtn: no fill, accent text and border.
+         Used for the primary action (Save and open / Save). -->
+    <style name="Widget.WaypointPocket.Button.Accent" parent="Widget.WaypointPocket.Button">
+        <item name="android:background">@drawable/bg_button_accent</item>
+        <item name="android:textColor">@color/text_button_accent</item>
+    </style>
+
+    <!-- Dashboard .danger: no fill, red text and border. -->
+    <style name="Widget.WaypointPocket.Button.Danger" parent="Widget.WaypointPocket.Button">
+        <item name="android:background">@drawable/bg_button_danger</item>
+        <item name="android:textColor">@color/text_button_danger</item>
+    </style>
+
+    <!-- Dashboard input: input fill, 1px border2 stroke, radius-sm
+         corners (index.html input{}). -->
+    <style name="Widget.WaypointPocket.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_edit</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <!-- Dialog theme: accent buttons are the action, muted ones the
+         dismissal; flat text like the dashboard's menu items. -->
+    <style name="ThemeOverlay.WaypointPocket.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/wp_accent</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.WaypointPocket.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.WaypointPocket.DialogButton.Negative</item>
+    </style>
+
+    <style name="Widget.WaypointPocket.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/wp_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.WaypointPocket.DialogButton.Negative" parent="Widget.WaypointPocket.DialogButton">
+        <item name="android:textColor">@color/wp_muted</item>
     </style>
 </resources>

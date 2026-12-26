@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow semver.
 
+## 0.1.1 - 2026-12-26
+
+- **Added: launch splash.** A short branded splash on start, toggleable
+  in settings (on by default; off makes the launch instant).
+- **Added: tab restore.** Relaunching on the same server returns to the
+  last visited dashboard tab; changing the server URL or clearing all
+  data clears it.
+- **Changed: smarter back button.** Back returns to the last dashboard
+  tab you tapped - the app records the tabs it observes, no JS
+  involved - then asks to confirm exit with a toast instead of closing
+  on the first press. Dashboards without tab hashes degrade to plain
+  WebView history.
+- **Changed: dashboard-themed controls.** Buttons, inputs and dialog
+  buttons take the dashboard's own look (raised, accent and danger
+  variants, no caps); primary actions use the accent style.
+- **Fixed: toolbar under the status bar.** Layout roots consume system
+  bar insets, so the toolbar clears the status bar and the dashboard
+  ends above the gesture bar on enforced edge-to-edge (Android 15+).
+
 ## 0.1.0 - 2026-12-26
 
 - **Added: first-run setup.** Server URL (LAN IP, hostname or Tailscale,

@@ -60,6 +60,39 @@
 - Emulator flakiness - AVD per repo (`waypoint-pocket-smoke`), headless, snapshots off.
 - Everything is additive; rollback = git revert.
 
+## Follow-up: 0.1.1 (2026-12-26)
+
+Owner feedback on 0.1.0: buttons look dated, the toolbar sits under the
+status bar, back exits too eagerly, and a toggleable quick splash was
+requested. Stays a patch release - minor bumps are reserved for large
+pieces of work (AGENTS.md Releases).
+
+- [x] A  core: TabTrail (records observed URL fragments, dashboard-
+      agnostic), ExitGate (toast-then-exit window), UrlUtil.fragmentOf,
+      unit tests for all three
+- [x] B  MainActivity: observe fragments via doUpdateVisitedHistory; back
+      chain = trail pop -> web history (only while the trail is empty) ->
+      toast -> exit; restore the last tab on load (live URL, then prefs);
+      capture the fragment on pause; clear-all clears the stored tab
+- [x] C  theme: dashboard-matched buttons (raised / accent / danger,
+      ripple, no caps) via buttonStyle + dialog-bar styles;
+      fitsSystemWindows on the roots so the toolbar clears the status
+      bar (edge-to-edge)
+- [x] D  splash: SplashActivity launcher (circle-W, ~450 ms), Prefs
+      .splashEnabled (default on) toggled in Settings and saved with Save
+- [ ] E  docs: README features/settings + fresh screenshots, decisions
+      D10-D12, testing.md checklist, upstream-needs update, CHANGELOG
+      0.1.1, versionCode 2 / versionName 0.1.1, AGENTS versioning line
+- [ ] F  verify: gradle gate green; emulator smoke (back chain, tab
+      restore, splash on/off, status bar clearance, button look)
+- [ ] G  ship: review-diff, PR, merge, tag v0.1.1, release verified,
+      release APK installs over the local build
+
+Future-compat contract for the tab trail (D10): the app only records URL
+fragments it observes and returns to previously visited ones - no JS, no
+DOM, no tab names. A dashboard without hash tabs yields an empty trail and
+back degrades to web history -> toast -> exit.
+
 ## Status
 - [x] M1  scaffold on main (9d98484), CI green
 - [x] M2  skeleton: PR #1 merged (b7a0250), CI green
@@ -68,3 +101,5 @@
 - [x] M4  polish: 2 clean smoke passes; README gallery + D8 fix (PR #3)
 - [x] M5  release: KEYSTORE_BASE64 set, CHANGELOG dated, v0.1.0
       pre-release with APK; release APK installs over local build
+- 0.1.1: A-D implemented (branch 0.1.1-polish, 45 unit tests green);
+      E docs done, F emulator smoke + G ship pending

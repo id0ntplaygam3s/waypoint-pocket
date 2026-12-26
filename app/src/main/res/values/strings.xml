@@ -13,6 +13,7 @@
     <string name="error_unreachable">Cannot reach %1$s.\nIs Waypoint running?</string>
     <string name="error_generic">Page failed to load: %1$s</string>
     <string name="no_browser">No browser available</string>
+    <string name="back_exit_hint">Press back again to exit</string>
 
     <!-- sign-in prompt -->
     <string name="signin_title">Sign in</string>
@@ -38,6 +39,7 @@
     <!-- settings screen -->
     <string name="settings_password_set">New password (leave blank to keep)</string>
     <string name="settings_save">Save</string>
+    <string name="settings_splash">Show splash on start</string>
     <string name="settings_clear_all">Clear all data</string>
     <string name="clear_all_title">Clear all data?</string>
     <string name="clear_all_message">Server URL, password and session cookies are removed. You will set up the connection again.</string>

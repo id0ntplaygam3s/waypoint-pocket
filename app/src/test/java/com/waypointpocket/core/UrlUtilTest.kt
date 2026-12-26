@@ -173,4 +173,19 @@ class UrlUtilTest {
         assertFalse(UrlUtil.looksLikeLanOrTailscale(UrlUtil.parse("101.64.0.1")!!))
         assertFalse(UrlUtil.looksLikeLanOrTailscale(UrlUtil.parse("example.com")!!))
     }
+
+    // ---- live URL fragments (tab tracking, D10) ----
+
+    @Test
+    fun fragmentOfExtractsTheFragment() {
+        assertEquals("#routing", UrlUtil.fragmentOf("http://192.0.2.10:4010/#routing"))
+        assertEquals("#x", UrlUtil.fragmentOf("http://gpu-box-1/page?a=1#x"))
+    }
+
+    @Test
+    fun fragmentOfNullWhenAbsentOrEmpty() {
+        assertNull(UrlUtil.fragmentOf("http://192.0.2.10:4010/"))
+        assertNull(UrlUtil.fragmentOf("http://192.0.2.10:4010/#"))
+        assertNull(UrlUtil.fragmentOf(null))
+    }
 }

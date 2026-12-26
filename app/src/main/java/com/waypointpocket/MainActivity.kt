@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -21,8 +22,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.waypointpocket.core.AuthFlow
+import com.waypointpocket.core.ExitGate
 import com.waypointpocket.core.Prefs
 import com.waypointpocket.core.SecretStore
+import com.waypointpocket.core.TabTrail
+import com.waypointpocket.core.UrlUtil
 import com.waypointpocket.core.WaypointClient
 import org.json.JSONObject
 
@@ -31,7 +35,8 @@ import org.json.JSONObject
  * dashboard (the product invariant - AGENTS.md). Native extras: the auto
  * sign-in flow (D2/D3), an offline/error panel with Retry and Settings,
  * pull-to-refresh at the top of the page only, and the back button
- * walking dashboard history.
+ * walking the recorded tab trail, then the WebView history, then a
+ * confirm-then-exit gate (D10).
  */
 class MainActivity : AppCompatActivity() {
 
@@ -43,6 +48,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private lateinit var errorPanel: View
     private lateinit var errorText: TextView
+
+    /** The app's own fragment history for the back button (D10). */
+    private val tabTrail = TabTrail()
+
+    /** True once the dashboard has produced any URL fragment. Sticky
+     *  for the session: while false, back walks the WebView's own
+     *  history instead of the trail (D10 future-compat rule). */
+    private var sawFragments = false
+
+    /** Uptime of the previous exit-gate press (0 = none yet). */
+    private var lastBackAt = 0L
+
+    /** Origin of the URL the WebView last loaded, to tell a returning
+     *  session from a server change when restoring the tab (D10). */
+    private var loadedOrigin: String? = null
 
     /** csrf token from a fresh login, waiting to be written into localStorage. */
     private var pendingCsrf: String? = null
@@ -75,14 +95,31 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
-        // Back walks dashboard history first; exits only at the top (D2 spec).
+        // Back walks the recorded tab trail first, then the WebView's
+        // own history (only while the dashboard has produced no
+        // fragments), then confirms once and exits (D10).
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (web.isVisible && web.canGoBack()) {
+                val previous = tabTrail.back()
+                if (previous != null) {
+                    val origin = prefs.serverUrl
+                    if (origin != null) {
+                        web.loadUrl(dashboardUrl(origin, previous))
+                        return
+                    }
+                }
+                if (!sawFragments && web.isVisible && web.canGoBack()) {
                     web.goBack()
+                    return
+                }
+                val now = SystemClock.uptimeMillis()
+                if (ExitGate.decide(lastBackAt, now) == ExitGate.Action.EXIT) {
+                    finish()
                 } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+                    lastBackAt = now
+                    Toast.makeText(
+                        this@MainActivity, R.string.back_exit_hint, Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         })
@@ -104,6 +141,13 @@ class MainActivity : AppCompatActivity() {
         beginLoad()
     }
 
+    override fun onPause() {
+        super.onPause()
+        // Remember the visited tab for the next load (D10). A bare URL
+        // (no fragment) keeps whatever was stored before.
+        UrlUtil.fragmentOf(web.url)?.let { prefs.lastTabHash = it }
+    }
+
     override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
         menuInflater.inflate(R.menu.main, menu)
         return true
@@ -123,6 +167,24 @@ class MainActivity : AppCompatActivity() {
         web.settings.domStorageEnabled = true   // the dashboard keeps csrf in localStorage
         web.webChromeClient = WebChromeClient()
         web.webViewClient = object : WebViewClient() {
+            // The dashboard switches tabs with history.replaceState, so
+            // tab changes never enter the WebView history. This fires on
+            // every URL state change - the trail records them (D10). No
+            // JS is injected and nothing is assumed about what a
+            // fragment means: a dashboard without fragments simply never
+            // feeds the trail.
+            override fun doUpdateVisitedHistory(
+                view: WebView,
+                url: String?,
+                isReload: Boolean
+            ) {
+                val fragment = UrlUtil.fragmentOf(url)
+                if (fragment != null) {
+                    tabTrail.observe(fragment)
+                    sawFragments = true
+                }
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
@@ -193,6 +255,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
+     * Loads the dashboard at the origin, restoring the visited tab
+     * (D10): the live fragment wins while the same server is loaded
+     * (a Settings round-trip without a change); otherwise the stored
+     * one restores the session (process death, fresh instance). The
+     * trail is re-seeded from it, so a reload is a fresh session.
+     */
+    private fun loadDashboard(origin: String) {
+        val fragment = if (loadedOrigin == origin) {
+            UrlUtil.fragmentOf(web.url) ?: prefs.lastTabHash
+        } else {
+            prefs.lastTabHash
+        }
+        loadedOrigin = origin
+        tabTrail.seed(fragment)
+        web.loadUrl(dashboardUrl(origin, fragment))
+    }
+
+    /** origin + "/" with no fragment, origin + fragment with one. */
+    private fun dashboardUrl(origin: String, fragment: String?): String =
+        if (fragment.isNullOrEmpty()) "$origin/" else "$origin$fragment"
+
+    /**
      * Runs the D2/D3 decision off the main thread: a stored cookie that
      * still probes 200 skips login; a 401 (server restart / expiry)
      * triggers exactly one re-login; a failed login checks open mode.
@@ -246,7 +330,7 @@ class MainActivity : AppCompatActivity() {
             is AuthFlow.Outcome.AskPassword -> askForPassword(origin)
             // Load, LoadOpen and LoadSignedIn all load the dashboard; the
             // session cookie and csrf were already installed in resolveAuth.
-            else -> web.loadUrl("$origin/")
+            else -> loadDashboard(origin)
         }
     }
 
@@ -276,7 +360,7 @@ class MainActivity : AppCompatActivity() {
                                 origin,
                                 "${WaypointClient.SESSION_COOKIE}=${login.sessionCookie}; Path=/"
                             )
-                            web.loadUrl("$origin/")
+                            loadDashboard(origin)
                         } else {
                             Toast.makeText(
                                 this, R.string.signin_failed, Toast.LENGTH_SHORT

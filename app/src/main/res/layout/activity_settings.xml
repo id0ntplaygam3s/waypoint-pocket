@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/wp_bg"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
     <LinearLayout
@@ -74,8 +75,30 @@
             android:textColorHint="@color/wp_faint"
             android:textSize="16sp" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_splash"
+                android:textColor="@color/wp_text"
+                android:textSize="14sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_splash"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/btn_save"
+            style="@style/Widget.WaypointPocket.Button.Accent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -83,11 +106,10 @@
 
         <Button
             android:id="@+id/btn_clear_all"
+            style="@style/Widget.WaypointPocket.Button.Danger"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/settings_clear_all"
-            style="?android:attr/borderlessButtonStyle"
-            android:textColor="@color/wp_red" />
+            android:text="@string/settings_clear_all" />
     </LinearLayout>
 </ScrollView>

@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/wp_bg"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
     <LinearLayout
@@ -93,6 +94,7 @@
 
         <Button
             android:id="@+id/btn_save"
+            style="@style/Widget.WaypointPocket.Button.Accent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

@@ -131,3 +131,77 @@ visual seam - instead of hiding settings behind a long-press gesture or
 the offline screen alone. Rejected alternative: intercepting the
 dashboard's own Settings tab via JS, but that tab configures the
 gateway, not the app, and the spec excludes a JS bridge.
+
+## D10 - Back-to-tab: observe fragments, walk a recorded trail
+
+**Context.** Dashboard tab switches call `history.replaceState`
+(docs/upstream-needs.md), so `WebView.canGoBack()` stays false and the
+first back press exits instead of returning to the previous tab. The
+owner wants back to return to the last tapped tab - and to keep working
+for any future dashboard, since the app must not drive tabs through
+JS (no bridge by spec).
+
+**Decision.** `MainActivity` records every URL fragment the WebView
+reports through `WebViewClient.doUpdateVisitedHistory` into a
+`TabTrail` (deduped; the top entry is the current tab). The bare load
+URL is seeded as a trail entry: the dashboard's first paint writes no
+hash (its init calls `setTab` without pushing), so back from the first
+tapped tab must return to it, not toast. The back chain is: pop the
+trail -> `WebView.goBack()` only while the dashboard has produced no
+fragment at all -> `ExitGate` (toast, then exit within a 2 s window).
+Once a fragment has been seen the trail owns back - the loadUrl
+entries the trail pops would otherwise cause a jump-forward loop. Tab
+restore: while the same origin is loaded the live fragment wins;
+otherwise `Prefs.lastTabHash` covers process death; a server change or
+clear-all clears it. The fragment is captured on pause.
+
+**Trade-off.** Observation-only: the app learns nothing about tab
+names and treats fragments as opaque strings, which is exactly what
+makes it future-compatible - any dashboard whose tabs live in the URL
+hash works, and one that does not degrades to plain WebView history.
+The cost is a dashboard that switched tabs without touching the URL
+would never feed the trail (none does today). Rejected alternative: a
+JS bridge asking the page for its tab state - it breaks the no-bridge
+invariant and the "any dashboard" promise.
+
+## D11 - Dashboard-matched controls; system bar insets on the roots
+
+**Context.** Native buttons and inputs kept the stock AppCompat look
+(all caps, system accent, filled grey) beside a dark dashboard whose
+own buttons are raised panels with hairline borders. On Android 15+
+enforced edge-to-edge the 48dp toolbar also sat under the status bar
+icons.
+
+**Decision.** Buttons, inputs and dialog buttons take the dashboard's
+CSS tokens verbatim: default = raised fill, 1px border2 stroke, 6dp
+corners; accent and danger variants are outline styles (no fill,
+accent/red text and border); the input gets the input fill with an
+accent border while focused. No caps; a ripple stands in for `:hover`
+(touch-first). Primary actions (Save and open / Save) use the accent
+variant, Clear all data the danger one. The roots of all layouts set
+`fitsSystemWindows`, so the toolbar clears the status bar and the
+WebView ends above the gesture bar.
+
+**Trade-off.** The colour-mix borders are precomputed hex values
+(accent 55% = #8C60A5FA), so a dashboard palette change would need a
+manual redraw - the same coupling D7 already accepted for the palette.
+Ripple is not hover: on touch there is nothing else to stand in.
+
+## D12 - Launch splash: a short branded beat, toggleable
+
+**Context.** Cold start went straight to setup or dashboard. The owner
+asked for a quick branded splash, toggleable off.
+
+**Decision.** `SplashActivity` becomes the launcher: the circle-W on
+the app background for ~450 ms, then it routes to setup (first run) or
+the dashboard. `Prefs.splashEnabled` defaults on; Settings carries the
+toggle, saved with Save. With the splash off the launcher routes
+straight through - the window background is the same colour as both
+targets, so the route is invisible.
+
+**Trade-off.** An extra Activity and a fraction of a second on every
+cold start, for a beat the launcher icon already provides. Off by
+default was the alternative; rejected because the beat was asked for.
+A theme-attribute splash screen (API 31+) was the other option;
+rejected because it cannot be toggled per-user and minSdk 26 would
+need a second code path anyway.
