@@ -29,8 +29,16 @@ class Prefs(context: Context) {
             sp.edit().putString(KEY_LAST_TAB, value).apply()
         }
 
+    /** Brief branded splash on launch (D12); on by default. */
+    var splashEnabled: Boolean
+        get() = sp.getBoolean(KEY_SPLASH, true)
+        set(value) {
+            sp.edit().putBoolean(KEY_SPLASH, value).apply()
+        }
+
     companion object {
         private const val KEY_URL = "server_url"
         private const val KEY_LAST_TAB = "last_tab_hash"
+        private const val KEY_SPLASH = "splash_enabled"
     }
 }

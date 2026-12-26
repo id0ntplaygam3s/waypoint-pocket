@@ -6,6 +6,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import com.waypointpocket.core.Prefs
 import com.waypointpocket.core.SecretStore
 import com.waypointpocket.core.UrlUtil
@@ -14,7 +15,8 @@ import com.waypointpocket.core.WaypointClient
 /**
  * Native settings: change the server URL (which clears the stored
  * password and cookies - they belong to the old server), change the
- * admin password, or clear all app data (back to first-run setup).
+ * admin password, toggle the launch splash, or clear all app data
+ * (back to first-run setup).
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -26,6 +28,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var passwordField: EditText
     private lateinit var statusText: TextView
     private lateinit var saveButton: Button
+    private lateinit var splashSwitch: SwitchCompat
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +41,8 @@ class SettingsActivity : AppCompatActivity() {
         passwordField = findViewById(R.id.password_field)
         statusText = findViewById(R.id.status_text)
         saveButton = findViewById(R.id.btn_save)
+        splashSwitch = findViewById(R.id.switch_splash)
+        splashSwitch.isChecked = prefs.splashEnabled
 
         urlField.setText(prefs.serverUrl ?: "")
         passwordField.setHint(
@@ -97,6 +102,7 @@ class SettingsActivity : AppCompatActivity() {
         val password = passwordField.text.toString()
         if (password.isNotEmpty()) secrets.setPassword(password)
 
+        prefs.splashEnabled = splashSwitch.isChecked
         prefs.serverUrl = newOrigin
         finish()   // MainActivity reloads in onResume
     }
