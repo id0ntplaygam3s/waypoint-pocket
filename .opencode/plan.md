@@ -132,9 +132,10 @@ profiles change the storage model - AGENTS.md releases).
 - [x] M4 haptic: HapticSwipeRefreshLayout subclass ticks (VIRTUAL_KEY)
       when drag crosses the protected mTotalDragDistance; layout swap.
       Verify: gate green + emulator pull smoke (no crash; feel = device).
-- [ ] M5 docs + ship: README/decisions (D13/D10 amend, D14 profiles,
+- [x] M5 docs + ship: README/decisions (D13/D10 amend, D14 profiles,
       D15 haptic)/testing.md/CHANGELOG 0.2.0/versionCode 4; review-diff;
-      PR; merge; tag v0.2.0; release APK installs + smoke over local.
+      PR #8; squash-merged cecb040; tag v0.2.0; release APK installed
+      over the local build, launched signed-in on the saved tab.
 
 Risks / rollback: storage migration is lazy and additive (legacy keys
 only read once); rollback = git revert. Emulator smoke needs the
