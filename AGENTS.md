@@ -72,8 +72,8 @@ locally when CI cannot.
 ## Releases
 
 - Fixes ship as patch releases: version bump plus CHANGELOG entry in the
-  same PR as the fix. Patch bumps (0.1.x) cover fixes and polish;
-  reserve minor bumps (0.2+) for large pieces of work.
+  same PR as the fix. Patch bumps cover fixes and polish; reserve minor
+  bumps for large pieces of work.
 - A `v*` tag pushed after merge drives the release workflow (build the debug
   APK, create the GitHub Release, attach the APK). `-rc` tags are pre-releases.
 
